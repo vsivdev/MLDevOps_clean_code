@@ -18,7 +18,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import RandomizedSearchCV
 from sklearn.pipeline import Pipeline
 
-from sklearn.metrics import classification_report
+from sklearn.metrics import RocCurveDisplay, classification_report
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
@@ -181,7 +181,7 @@ def classification_report_image(
     y_train_preds_lr,
     y_train_preds_rf,
     y_test_preds_lr,
-    y_test_preds_rf,
+    y_test_preds_rf
 ):
     """
     Save classification reports as images.
@@ -257,7 +257,7 @@ def feature_importance_plot(model, x_data, output_pth):
 # def train_models(x_train, x_test, y_train, y_test):
 
 
-def train_models(x_train, y_train):
+def train_models(x_train, y_train, x_test, y_test):
     """
     Train models and save outputs.
 
@@ -289,16 +289,47 @@ def train_models(x_train, y_train):
         n_iter=12,
         cv=3,
         random_state=42,
-        n_jobs=-1,
+        n_jobs=1,
         error_score='raise'
     )
 
     cv_rfc.fit(x_train, y_train)
     lrc.fit(x_train, y_train)
 
-    joblib.dump(cv_rfc, os.path.join(MODELS_DIR, "rfc_model.pkl"))
+    joblib.dump(cv_rfc.best_estimator_, os.path.join(MODELS_DIR, "rfc_model.pkl"))
     joblib.dump(lrc, os.path.join(MODELS_DIR, "logistic_model.pkl"))
 
+    plt.figure(figsize=(15, 8))
+    ax = plt.gca()
+
+    RocCurveDisplay.from_estimator(
+    cv_rfc.best_estimator_,
+    x_test,
+    y_test,
+    ax=ax,
+    alpha=0.8
+)
+
+    RocCurveDisplay.from_estimator(
+    lrc,
+    x_test,
+    y_test,
+    ax=ax,
+    alpha=0.8
+)
+
+    plt.savefig(f"{RESULTS_DIR}/roc_curve.png")
+    plt.close()
+
+    y_train_preds_rf = cv_rfc.best_estimator_.predict(x_train)
+    y_test_preds_rf = cv_rfc.best_estimator_.predict(x_test)
+
+    y_train_preds_lr = lrc.predict(x_train)
+    y_test_preds_lr = lrc.predict(x_test)
+
+    classification_report_image(y_train, y_test, y_train_preds_lr, y_train_preds_rf, y_test_preds_lr, y_test_preds_rf)
+
+    feature_importance_plot(cv_rfc.best_estimator_, x_train, RESULTS_DIR)
 
 if __name__ == "__main__":
     create_output_directories()
@@ -321,4 +352,4 @@ if __name__ == "__main__":
 
     df = encoder_helper(df, category_columns, "Churn")
     x_train, x_test, y_train, y_test = perform_feature_engineering(df, "Churn")
-    train_models(x_train, y_train)
+    train_models(x_train, y_train, x_test, y_test)

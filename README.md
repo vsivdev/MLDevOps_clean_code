@@ -15,7 +15,7 @@ This model predicts which customers will churn. The Machine Learning pipeline re
 - `churn_library.py`  
   This script comprises functions that are used to build the machine learning pipeline. It creates exploratory data analyses, develops features, and trains the model.
 - `churn_script_logging_and_tests.py`  
-  This script contains a test function for the functions in churn_library.py. It runs test and logs the output.
+  This script contains a test function to test the functions in churn_library.py. It runs the tests and logs the output.
 - `churn_notebook.ipynb`  
   This notebook contains the machine learning pipeline that was provided. It doesn't use a modular approach but it builds the machine learning pipeline and trains the model.
 ---

@@ -180,17 +180,21 @@ def test_train_models():
         # prepare data
         x_train, x_test, y_train, y_test = cls.perform_feature_engineering(df, "Churn")
         # call train_models
-        cls.train_models(x_train, y_train)
+        cls.train_models(x_train, y_train, x_test, y_test)
         # assert model files + images exist
-        output_files = [os.path.join(MODELS_DIR, "rfc_model.pkl"),os.path.join(MODELS_DIR,"logistic_model.pkl")]
+        pkl_output_files = [os.path.join(MODELS_DIR, "rfc_model.pkl"),os.path.join(MODELS_DIR,"logistic_model.pkl")]
         
-        for file in output_files:
+        for file in pkl_output_files:
             assert os.path.exists(file)
         
-        logging.info("SUCCESS: Files exist")
+        output_files = [os.path.join(RESULTS_DIR, "feature_importances.png"),os.path.join(RESULTS_DIR,"roc_curve.png"),os.path.join(RESULTS_DIR,"lr_test_report.png"),os.path.join(RESULTS_DIR,"lr_train_report.png"),os.path.join(RESULTS_DIR,"rf_test_report.png"),os.path.join(RESULTS_DIR,"rf_train_report.png")]
+        for file in output_files:
+            assert os.path.exists(file)
+
+        logging.info("SUCCESS: Output files exist")
     except Exception as err:
 
-        logging.error("Files don't exist")
+        logging.error("Output files don't exist")
         raise err
 
 

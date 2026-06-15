@@ -5,40 +5,25 @@
 ---
 
 ## Project Description
-
-> TODO:
-> Describe the purpose of this project in your own words.
->
-> You should include:
-> - What problem this project solves
-> - What the machine learning pipeline does
-> - What models are used
-
+This model predicts which customers will churn. The Machine Learning pipeline reads the data, performs exploratory data analyses, encodes categorical variables, performs feature engineering to derive the training and testing sets, and finally constructs the machine learning model. Random Forests and Logistic Regression models are used in the predictive modeling.
 ---
 
 ## Files and Data Description
 
-> TODO:
-> Describe the main files and dataset used in this project.
-
 ### Main Files
 
 - `churn_library.py`  
-  > TODO: Explain what this file does
-
+  This script comprises functions that are used to build the machine learning pipeline. It creates exploratory data analyses, develops features, and trains the model.
 - `churn_script_logging_and_tests.py`  
-  > TODO: Explain what this file does
-
+  This script contains a test function for the functions in churn_library.py. It runs test and logs the output.
 - `churn_notebook.ipynb`  
-  > TODO: Explain the role of this notebook
-
+  This notebook contains the machine learning pipeline that was provided. It doesn't use a modular approach but it builds the machine learning pipeline and trains the model.
 ---
 
 ### Data
 
 - `data/bank_data.csv`  
-  > TODO: Describe the dataset (features, target, etc.)
-
+The dataset comprises 22 features and 10,127 records. "Churn" is the target variable and is derived from "Attrition_Flag".
 ---
 
 ### Output Directories
@@ -60,9 +45,7 @@ After running the project, outputs will be saved to:
 python churn_library.py
 ```
 
-> TODO:
-> Briefly describe what happens when this script runs
-
+This script creates the features and trains the model. The output files are stored in their respective directories.
 ---
 
 ### 2. Run Tests and Logging
@@ -71,15 +54,11 @@ python churn_library.py
 python churn_script_logging_and_tests.py
 ```
 
-> TODO:
-> Explain what the test script does and what is logged
-
+This script runs the test for each helper function in churn_library.py. The log file contains the log produced by the code and is stored in the log folder.
 ---
 
 ## Expected Outputs
 
-> TODO:
-> List and describe the expected outputs of the project
 
 Minimum expected outputs:
 
@@ -98,10 +77,4 @@ Minimum expected outputs:
 
 ## Notes
 
-> TODO:
-> Add any additional notes or assumptions about your implementation
-
-Examples:
-- How logging is handled
-- Any assumptions about the dataset
-- Any limitations of the model
+A grid search is used for the random forest model, and a logistic regression model is trained as well.

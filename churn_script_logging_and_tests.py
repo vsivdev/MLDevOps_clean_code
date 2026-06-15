@@ -1,11 +1,11 @@
-# TODO:
-# Add a module-level docstring describing:
-# - Purpose of this file
-# - Author
-# - Date created
-
+'''
+Code to test churn_library.py
+Author: Varun Sivaramakrishnan
+Date: June 2026
+'''
 import logging
 import os
+from pathlib import Path
 
 import churn_library as cls
 
@@ -13,22 +13,35 @@ LOGS_DIR = "./logs"
 LOG_FILE = os.path.join(LOGS_DIR, "churn_library.log")
 DATA_PATH = "./data/bank_data.csv"
 
-# TODO:
-# configure logging to write INFO and ERROR messages
-# to a .log file inside the ./logs directory
+EDA_DIR = "./images/eda"
+RESULTS_DIR = "./images/results"
+MODELS_DIR = "./models"
+
+Path(LOGS_DIR).mkdir(parents=True, exist_ok=True)
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+file_handler = logging.FileHandler(LOG_FILE, mode="w")
+
+formatter = logging.Formatter(
+    "%(name)s - %(levelname)s - %(message)s"
+)
+
+file_handler.setFormatter(formatter)
+
+logger.addHandler(file_handler)
 
 
-def test_import(import_data):
+def test_import():
     """Test data import."""
     try:
-        df = import_data(DATA_PATH)
+        df = cls.import_data(DATA_PATH)
 
-        # TODO: add logging for success
-
+        logging.info("SUCCESS: The file was found" )
     except FileNotFoundError as err:
 
-        # TODO: add logging for file not found
-
+        logging.error("The file wasn't found")
         raise err
 
     try:
@@ -37,93 +50,160 @@ def test_import(import_data):
 
     except AssertionError as err:
 
-        # TODO: add logging for failure
-
+        logging.error("There is no dataframe")
         raise err
 
 
-def test_eda(perform_eda):
+def test_eda():
     """Test EDA."""
     try:
         df = cls.import_data(DATA_PATH)
-        perform_eda(df)
+        
+        df["Churn"] = df["Attrition_Flag"].apply(
+            lambda val: 0 if val == "Existing Customer" else 1
+        )
 
+        cls.perform_eda(df)
+
+        files = ["churn_countplot.png","customer_age_histplot.png","TTC_histplot.png","marital_status_countplot.png","correlation_matrix.png"]
         # TODO:
-        # assert output files exist
+        for file in files:
+            assert os.path.exists(os.path.join(EDA_DIR, file))
 
-        # TODO: logging success
+            
+        logging.info("SUCCESS: The output files exist")
 
     except Exception as err:
 
-        # TODO: logging failure
-
+        logging.error("The output file(s) don't exist")
         raise err
 
 
-def test_encoder_helper(encoder_helper):
+def test_encoder_helper():
     """Test encoding."""
     try:
         df = cls.import_data(DATA_PATH)
 
-        # TODO:
-        # create response column
-        # call encoder_helper
+        df["Churn"] = df["Attrition_Flag"].apply(
+            lambda val: 0 if val == "Existing Customer" else 1
+        )
+
+        response = "Churn"
+       
+        category_columns = [
+        "Gender",
+        "Education_Level",
+        "Marital_Status",
+        "Income_Category",
+        "Card_Category",
+    ]
+        encoded_df = cls.encoder_helper(df, category_columns, response)
+        
         # assert encoded columns exist
-
-        # TODO: logging success
-
+        for category in category_columns:
+            assert f"{category}_{response}" in encoded_df.columns
+       
+        logging.info("SUCCESS: The encoded columns exist")
     except Exception as err:
 
-        # TODO: logging failure
-
+        logging.error("The encoded columns don't exist")
         raise err
 
 
-def test_perform_feature_engineering(perform_feature_engineering):
+def test_perform_feature_engineering():
     """Test feature engineering."""
     try:
         df = cls.import_data(DATA_PATH)
 
-        # TODO:
-        # prepare data
+        df["Churn"] = df["Attrition_Flag"].apply(
+            lambda val: 0 if val == "Existing Customer" else 1
+        )
+
+        category_columns = [
+    "Gender",
+    "Education_Level",
+    "Marital_Status",
+    "Income_Category",
+    "Card_Category",
+    ]
+
+        df = cls.encoder_helper(
+        df,
+        category_columns,
+        "Churn"
+    )
         # call function
+        x_train, x_test, y_train, y_test = cls.perform_feature_engineering(df, "Churn")
         # assert outputs
+        assert x_train.shape[0] > 1
+        assert x_train.shape[1] > 1
 
-        # TODO: logging success
+        assert x_test.shape[0] > 1
+        assert x_test.shape[1] > 1
 
+        assert y_train.shape[0] > 1
+        assert y_test.shape[0] > 1
+
+        assert x_train.shape[0] == y_train.shape[0]
+        assert x_test.shape[0] == y_test.shape[0]
+
+        logging.info("SUCCESS: Features created")
+    
     except Exception as err:
 
-        # TODO: logging failure
-
+        logging.error("Feature creation failed")
         raise err
 
 
-def test_train_models(train_models):
+def test_train_models():
     """Test model training."""
     try:
         df = cls.import_data(DATA_PATH)
 
-        # TODO:
+        df["Churn"] = df["Attrition_Flag"].apply(
+            lambda val: 0 if val == "Existing Customer" else 1
+        )
+        category_columns = [
+            "Gender",
+            "Education_Level",
+            "Marital_Status",
+            "Income_Category",
+            "Card_Category",
+        ]
+
+        df = cls.encoder_helper(
+            df,
+            category_columns,
+            "Churn"
+        )
+
         # prepare data
+        x_train, x_test, y_train, y_test = cls.perform_feature_engineering(df, "Churn")
         # call train_models
+        cls.train_models(x_train, y_train)
         # assert model files + images exist
-
-        # TODO: logging success
-
+        output_files = [os.path.join(MODELS_DIR, "rfc_model.pkl"),os.path.join(MODELS_DIR,"logistic_model.pkl")]
+        
+        for file in output_files:
+            assert os.path.exists(file)
+        
+        logging.info("SUCCESS: Files exist")
     except Exception as err:
 
-        # TODO: logging failure
-
+        logging.error("Files don't exist")
         raise err
 
 
 if __name__ == "__main__":
+    '''
     # TODO: ensure logs directory exists
+    Path("./logs").mkdir(parents=True, exist_ok=True)
+    '''
 
-    test_import(cls.import_data)
-    test_eda(cls.perform_eda)
-    test_encoder_helper(cls.encoder_helper)
-    test_perform_feature_engineering(cls.perform_feature_engineering)
-    test_train_models(cls.train_models)
+    test_import()
+    test_eda()
+    test_encoder_helper()
+    test_perform_feature_engineering()
+    test_train_models()
 
     print("Tests completed. Check logs for details.")
